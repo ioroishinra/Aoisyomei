@@ -19,7 +19,7 @@ jobs:
       python: ${{ steps.check.outputs.python }}
       web: ${{ steps.check.outputs.web }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: check
         run: |
           [ -f pyproject.toml ] && echo "python=true" >> "$GITHUB_OUTPUT" || echo "python=false" >> "$GITHUB_OUTPUT"
@@ -29,7 +29,7 @@ jobs:
     needs: detect
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: needs.detect.outputs.python == 'true'
       - uses: astral-sh/setup-uv@v5
         if: needs.detect.outputs.python == 'true'
@@ -58,7 +58,7 @@ jobs:
     needs: detect
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: needs.detect.outputs.web == 'true'
       - uses: pnpm/action-setup@v4
         if: needs.detect.outputs.web == 'true'
@@ -94,7 +94,7 @@ jobs:
     needs: detect
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: needs.detect.outputs.python == 'true' && needs.detect.outputs.web == 'true'
       - uses: astral-sh/setup-uv@v5
         if: needs.detect.outputs.python == 'true' && needs.detect.outputs.web == 'true'
