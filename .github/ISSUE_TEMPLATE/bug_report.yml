@@ -1,0 +1,51 @@
+name: 不具合報告
+description: アプリが期待どおりに動かない
+title: "[bug] "
+labels: ["type:bug", "needs-repro"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: 対象領域
+      options:
+        - 検索
+        - 作家詳細・グラフ探索
+        - 文学スポット地図
+        - 文体マップ・文体診断
+        - その他
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: アプリのバージョン
+      description: 画面下部のフッターに表示されているバージョン
+      placeholder: v0.3.1
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: ブラウザと OS
+      placeholder: iOS 18 / Safari、Windows 11 / Chrome 131 など
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      placeholder: |
+        1. トップページで「芥川」を検索する
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待される挙動と実際の挙動
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: スクリーンショット（任意）

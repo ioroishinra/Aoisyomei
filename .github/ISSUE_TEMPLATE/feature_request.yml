@@ -1,0 +1,33 @@
+name: 機能要望
+description: 新しい機能や改善の提案
+title: "[feat] "
+labels: ["type:feat"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: やりたいこと（ユーザーから見て）
+      placeholder: 散歩中に、近くのスポットを作家別に絞り込みたい
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: 完了条件
+      description: これが書けない場合は、まだ要件が決まっていない
+      placeholder: |
+        - [ ] 地図画面で作家を複数選んで絞り込める
+        - [ ] 選択状態が URL に残る
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: MoSCoW
+      options: [Must, Should, Could, Won't]
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 設計メモ（データモデルの変更や外部サービス連携がある場合は必須）

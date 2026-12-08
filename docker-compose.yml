@@ -1,0 +1,11 @@
+# ローカル開発用の Neo4j。パスワードは .env の NEO4J_PASSWORD を使う。
+services:
+  neo4j:
+    image: neo4j:5.26
+    ports:
+      - "7474:7474" # Neo4j Browser
+      - "7687:7687" # Bolt
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?.env に NEO4J_PASSWORD を設定してください}
+    volumes:
+      - ./.neo4j/data:/data
