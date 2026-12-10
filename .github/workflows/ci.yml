@@ -1,0 +1,119 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # コードがまだない段階でも CI が落ちないよう、各ジョブは対象ファイルの有無で実行を決める
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      python: ${{ steps.check.outputs.python }}
+      web: ${{ steps.check.outputs.web }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        run: |
+          [ -f pyproject.toml ] && echo "python=true" >> "$GITHUB_OUTPUT" || echo "python=false" >> "$GITHUB_OUTPUT"
+          [ -f package.json ] && echo "web=true" >> "$GITHUB_OUTPUT" || echo "web=false" >> "$GITHUB_OUTPUT"
+
+  python:
+    needs: detect
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        if: needs.detect.outputs.python == 'true'
+      - uses: astral-sh/setup-uv@v5
+        if: needs.detect.outputs.python == 'true'
+        with:
+          enable-cache: true
+      - name: Install
+        if: needs.detect.outputs.python == 'true'
+        run: uv sync --all-packages --frozen
+      - name: Lint
+        if: needs.detect.outputs.python == 'true'
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Type check
+        if: needs.detect.outputs.python == 'true'
+        run: uv run mypy packages/core-py services
+      - name: Import rules
+        if: needs.detect.outputs.python == 'true'
+        run: uv run lint-imports
+      - name: Test (unit + integration + data validation)
+        if: needs.detect.outputs.python == 'true'
+        run: uv run pytest --cov --cov-fail-under=80
+      - name: Skipped
+        if: needs.detect.outputs.python != 'true'
+        run: echo "pyproject.toml がまだないためスキップ"
+
+  web:
+    needs: detect
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        if: needs.detect.outputs.web == 'true'
+      - uses: pnpm/action-setup@v4
+        if: needs.detect.outputs.web == 'true'
+      - uses: actions/setup-node@v4
+        if: needs.detect.outputs.web == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install
+        if: needs.detect.outputs.web == 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Lint
+        if: needs.detect.outputs.web == 'true'
+        run: pnpm biome ci .
+      - name: Type check
+        if: needs.detect.outputs.web == 'true'
+        run: pnpm -r typecheck
+      - name: Dependency rules
+        if: needs.detect.outputs.web == 'true'
+        run: pnpm depcruise apps packages --config .dependency-cruiser.cjs
+      - name: Test
+        if: needs.detect.outputs.web == 'true'
+        run: pnpm -r test -- --coverage
+      - name: Build
+        if: needs.detect.outputs.web == 'true'
+        run: pnpm --filter web build
+      - name: Skipped
+        if: needs.detect.outputs.web != 'true'
+        run: echo "package.json がまだないためスキップ"
+
+  # OpenAPI スキーマから再生成した型が、コミット済みの packages/api-client と一致するか
+  contract:
+    needs: detect
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        if: needs.detect.outputs.python == 'true' && needs.detect.outputs.web == 'true'
+      - uses: astral-sh/setup-uv@v5
+        if: needs.detect.outputs.python == 'true' && needs.detect.outputs.web == 'true'
+        with:
+          enable-cache: true
+      - uses: pnpm/action-setup@v4
+        if: needs.detect.outputs.python == 'true' && needs.detect.outputs.web == 'true'
+      - uses: actions/setup-node@v4
+        if: needs.detect.outputs.python == 'true' && needs.detect.outputs.web == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Regenerate client and diff
+        if: needs.detect.outputs.python == 'true' && needs.detect.outputs.web == 'true'
+        run: |
+          uv sync --all-packages --frozen
+          pnpm install --frozen-lockfile
+          make generate-client
+          git diff --exit-code packages/api-client || (echo "packages/api-client が古い。make generate-client を実行してコミットしてください" && exit 1)
+      - name: Skipped
+        if: needs.detect.outputs.python != 'true' || needs.detect.outputs.web != 'true'
+        run: echo "API と Web がまだ揃っていないためスキップ"

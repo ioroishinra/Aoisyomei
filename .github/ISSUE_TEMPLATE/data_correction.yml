@@ -1,0 +1,36 @@
+name: データの誤り報告
+description: 地名の位置・作家の関係・引用などの誤り
+title: "[data] "
+labels: ["type:data"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 誤りの種類
+      options:
+        - スポットの位置が違う
+        - 作品の舞台として誤っている
+        - 作家の関係（師弟・交友・影響）が違う
+        - 引用・作品情報が違う
+        - その他
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: 対象（作家名・作品名・スポット名）
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: 正しいと思われる内容
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 根拠となる出典
+      description: 本文の該当箇所、文献、信頼できる Web ページなど
+    validations:
+      required: true
